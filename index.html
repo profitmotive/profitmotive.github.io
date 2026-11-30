@@ -67,7 +67,7 @@ const D = id => 'https://drive.google.com/file/d/' + id + '/view';
 const items = [
   // Newest reel first. To add a breakdown, put it at the TOP of this list.
   // liveAt (optional): the card stays hidden until this time.
-  {tag:'Partner', title:'Regent & Tail', hook:'Only 9 in 100 Indian dogs eat packaged food, and Mars (Pedigree) holds over half the market. This Bengaluru brand, launched Feb 2026, went premium instead: small-batch meat meals that feel like home food.', num:'₹113', sub:'per 100 g · premium dog meals', url:'https://www.regentandtail.com', cta:'Visit website →', keys:'regent and tail regentandtail dog food pet food premium dog meals pedigree mars bengaluru partner'},
+  {tag:'Partner', title:'Regent & Tail', hook:'Only 9 in 100 Indian dogs eat packaged food, and Mars (Pedigree) holds over half the market. This Bengaluru brand, launched Feb 2026, went premium instead: small-batch meat meals that feel like home food.', num:'₹113', sub:'per 100 g · premium dog meals', url:'https://www.regentandtail.com', cta:'Visit website →', pin:true, keys:'regent and tail regentandtail dog food pet food premium dog meals pedigree mars bengaluru partner'},
   {tag:'Breakdown', title:'Idli-dosa batter', hook:'iD Fresh began with batter in a 50 sq ft kitchen and made ₹870 Cr in FY26. 90%+ of the market is still unbranded. ₹31 of rice and urad inside a kilo that sells for ₹65–₹104.', num:'₹870 Cr', sub:'iD Fresh revenue FY26 · 90%+ unbranded', url:D('1Bi-x6XUg7ZaKwrOBlgSJTVGVnZMIT3ZQ'), keys:'idli dosa batter id fresh idly food business breakfast wet grinder fssai pmfme rice urad dal', liveAt:'2026-11-27T16:55:00+05:30'},
   {tag:'Import Gap', title:'Castor wheels', hook:'India pays Germany ~₹1,760 a kilo for castor wheels; China charges ~₹172. A chair wheel sells for ₹13, a hospital-grade wheel ~₹2,000. The gap is the trusted wheel.', num:'₹110 Cr', sub:'imported in FY26 · +53% this year', url:D('1_D7KELX17WNAqkWJSHUtjhFAlfRZivKD'), keys:'castor castors caster casters wheel wheels trolley hospital bed chair wheel tente nylon pu moulding', liveAt:'2026-11-25T16:55:00+05:30'},
   {tag:'Import Gap', title:'Locks', hook:'Aligarh is GI-tagged as India’s lock city, yet we import ₹1,883 Cr of locks. Not padlocks (we export more): the lock on your door. Digital locks: ≈₹2,920 from China, ₹3,288–₹24,999 on Amazon.', num:'₹1,883 Cr', sub:'imported in FY26 · 41% from China', url:D('15-GL2GMfVWboMsjxIkLdoRQRNHxSZZJF'), keys:'lock locks padlock aligarh tala digital smart door lock fingerprint godrej yale lavna ovlox gi', liveAt:'2026-11-24T16:55:00+05:30'},
@@ -90,12 +90,13 @@ const list = document.getElementById('list'), empty = document.getElementById('e
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(){
   const t = q.value.trim().toLowerCase();
-  const live = items.filter(i => !i.liveAt || Date.now() >= Date.parse(i.liveAt));
-  const latest = live[0];
+  const liveAll = items.filter(i => !i.liveAt || Date.now() >= Date.parse(i.liveAt));
+  const live = [...liveAll.filter(i => i.pin), ...liveAll.filter(i => !i.pin)];
+  const latest = liveAll.find(i => !i.pin);
   const shown = live.filter(i => !t || (i.title+' '+i.hook+' '+i.keys).toLowerCase().includes(t));
   list.innerHTML = shown.map(i => `
     <a class="item" href="${i.url}" target="_blank" rel="noopener">
-      <div class="top"><span class="tag">${esc(i.tag)}</span>${i===latest?'<span class="new">New</span>':''}</div>
+      <div class="top"><span class="tag">${esc(i.tag)}</span>${i.pin?'<span class="new">📌 Pinned</span>':(i===latest?'<span class="new">New</span>':'')}</div>
       <p class="title">${esc(i.title)}</p>
       <p class="hook">${esc(i.hook)}</p>
       <div class="bottom"><div class="num">${esc(i.num)}<small>${esc(i.sub)}</small></div><span class="open">${esc(i.cta||'Open PDF →')}</span></div>
